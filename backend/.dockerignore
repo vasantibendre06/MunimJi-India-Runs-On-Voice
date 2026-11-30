@@ -1,0 +1,7 @@
+target
+models
+data
+.dynamodb
+dynamodb-local-metadata.json
+xlit
+.env
