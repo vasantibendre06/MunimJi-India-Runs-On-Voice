@@ -18,3 +18,15 @@ npm-debug.log*
 .DS_Store
 .vscode/
 .idea/
+
+# MunimJi local runtime
+backend/.dynamodb/
+backend/models/
+backend/target/
+backend/dynamodb-local-metadata.json
+backend/data/
+backend/dist/
+_old/
+
+# transliteration service virtualenv
+backend/xlit/.venv/

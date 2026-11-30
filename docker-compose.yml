@@ -1,0 +1,42 @@
+# MunimJi — one command:   docker compose up --build
+# Then open http://localhost:3000  (the app; sign in with the demo number 9999999999, the code is shown on screen).
+# No secret keys are needed. Settings can be overridden with a .env file (see .env.example) — optional.
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:2.5.0
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-dbPath", "/home/dynamodblocal/data"]
+    working_dir: /home/dynamodblocal
+    user: root
+    volumes:
+      - dynamodb-data:/home/dynamodblocal/data
+    restart: unless-stopped
+
+  xlit:
+    build: ./backend/xlit
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    depends_on:
+      - dynamodb
+      - xlit
+    environment:
+      DYNAMO_ENDPOINT: http://dynamodb:8000
+      XLIT_URL: http://xlit:4100
+      SHOP_NAME: ${SHOP_NAME:-Shubh Kirana Store}
+      DEMO_PHONE: ${DEMO_PHONE:-9999999999}
+    ports:
+      - "4000:4000"   # also used by the phone app (Expo dev build)
+    # DynamoDB Local may need a few seconds on first start; the backend simply retries.
+    restart: on-failure
+
+  web:
+    build: ./mobile
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  dynamodb-data:
